@@ -1,0 +1,46 @@
+spring:
+  application:
+    name: approval-desk
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/approvals}
+    username: ${DB_USER:approvals}
+    password: ${DB_PASSWORD:approvals}
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 1s
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate   # Flyway owns the schema
+  mvc:
+    problemdetails:
+      enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  health:
+    redis:
+      enabled: false   # the app still works without Redis, so don't report it as down
+
+app:
+  jwt:
+    # At least 32 characters. Left empty, a random key is made at startup and sign-ins end on restart.
+    secret: ${JWT_SECRET:}
+    lifetime: 8h
+  cache:
+    dashboard-lifetime: 10m
+
+---
+spring:
+  config:
+    activate:
+      on-profile: demo
+app:
+  demo:
+    password: approve-me-123
+    requests-per-company: 60

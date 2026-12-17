@@ -1,0 +1,19 @@
+# The whole app with demo data: docker compose up --build, then open http://localhost:8080
+services:
+  app:
+    build: .
+    ports: ["127.0.0.1:8080:8080"]
+    environment:
+      SPRING_PROFILES_ACTIVE: demo
+      DB_URL: jdbc:postgresql://db:5432/approvals
+      REDIS_HOST: cache
+      JWT_SECRET: ${JWT_SECRET:-}
+    depends_on:
+      db: { condition: service_healthy }
+      cache: { condition: service_started }
+  db:
+    image: postgres:17-alpine
+    environment: { POSTGRES_DB: approvals, POSTGRES_USER: approvals, POSTGRES_PASSWORD: approvals }
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U approvals"], interval: 2s, retries: 20 }
+  cache:
+    image: redis:7-alpine
